@@ -1,0 +1,38 @@
+# 晨间播报配置。改这里就能调整播报内容和顺序，不用改代码。
+
+timezone: Asia/Shanghai   # 改成你所在时区
+max_seconds: 90           # 播报时长上限（大约每秒 4 个汉字）
+
+location:                 # 天气用，填你所在城市的经纬度
+  name: 上海
+  latitude: 31.23
+  longitude: 121.47
+
+# 播报内容，按顺序。删掉不想听的，或者调整顺序。
+sections:
+  - weather      # 今天天气
+  - calendar     # 今天日程
+  - health       # 昨晚睡眠、昨天步数、静息心率
+  - spending     # 昨天支出、和近 7 天平均比是否异常
+
+# 日历：iCloud 日历 → 共享日历 → 公开日历，复制 webcal 链接（把 webcal:// 改成 https://）
+calendars: []
+#  - name: 个人
+#    ics_url: https://p01-caldav.icloud.com/published/2/xxxx
+
+spending:
+  anomaly_ratio: 1.8       # 昨天支出超过近 7 天日均的 1.8 倍就提醒
+  big_item_threshold: 500  # 单笔超过 500 元就点名
+
+model: claude-opus-5-5
+effort: medium
+
+outputs:
+  tts: true          # 用 MiniMax 合成语音
+  play_on_mac: true  # 在 Mac mini 上直接播放（等语音盒子到了再改成 Home Assistant）
+  push_to_phone: true
+
+tts:
+  model: speech-02-hd
+  voice_id: female-shaonv   # 在 MiniMax 控制台试听后替换
+  speed: 1.0
