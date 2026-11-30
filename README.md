@@ -1,6 +1,6 @@
 # Lisa：个人 agent
 
-跑在家里 Mac mini 上的私人助理“大脑”。第一阶段做的是**每天早上的语音播报**：拉取天气、日程、佳明健康数据和支付宝账单，由 Claude 写成口播稿，MiniMax 合成语音，在 Mac mini 上播放，同时推送文字到 iPhone。
+跑在家里 Mac mini 上的私人助理“大脑”。第一阶段做的是**每天早上的语音播报**：拉取天气、日程、佳明健康数据和支付宝账单，由 MiniMax-M3 写成口播稿，再用 MiniMax 合成语音（两者共用一个 MiniMax 国际版 key；以后可在配置里切换到 Claude），在 Mac mini 上播放，同时推送文字到 iPhone。
 
 整体方案见项目里的规划文档。所有原始数据只存在本机 `data/` 目录（已在 `.gitignore` 中排除），发给模型的只有整理好的少量事实。
 
@@ -29,8 +29,8 @@ agent init
 
 需要准备的账号和 key：
 
-1. **Claude API key**：在 console.anthropic.com 创建，填入 `ANTHROPIC_API_KEY`。
-2. **MiniMax 国际版 API key**：在 minimax.io 开放平台创建，填入 `MINIMAX_API_KEY`。在控制台试听音色后，把喜欢的 `voice_id` 写进 `config/briefing.yaml`。
+1. **MiniMax 国际版 API key**：直接从 Z Brand Studio 项目的 `.env.local` 复制 `MINIMAX_API_KEY` 和 `MINIMAX_GROUP_ID` 两行到本项目的 `.env`。写稿和语音合成都用它。音色可以在 MiniMax 控制台试听后，把 `voice_id` 写进 `config/briefing.yaml`。
+2. （可选）**Claude API key**：以后想换成 Claude 写稿，`pip install -e '.[claude]'`，填 `ANTHROPIC_API_KEY`，并把 `config/briefing.yaml` 的 `provider` 改成 `claude`。
 3. **Bark**：iPhone 上从 App Store 装 Bark，把 App 里的 key 填入 `BARK_KEY`。
 4. **佳明**：填 `GARMIN_EMAIL` 和 `GARMIN_PASSWORD`。第一次运行 `agent sync-garmin` 会登录并把 token 缓存在 `data/garmin_tokens/`；如果开了两步验证，按提示输入验证码。
 

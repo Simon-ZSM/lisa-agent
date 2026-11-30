@@ -24,8 +24,11 @@ spending:
   anomaly_ratio: 1.8       # 昨天支出超过近 7 天日均的 1.8 倍就提醒
   big_item_threshold: 500  # 单笔超过 500 元就点名
 
-model: claude-opus-5-5
-effort: medium
+# 写播报稿用的模型。默认 MiniMax（和语音合成共用一个 key）；
+# 以后有 Claude API key 时改成 provider: claude，model: claude-opus-5-5。
+provider: minimax
+model: MiniMax-M3
+effort: medium   # 只对 Claude 生效
 
 outputs:
   tts: true          # 用 MiniMax 合成语音
@@ -33,6 +36,6 @@ outputs:
   push_to_phone: true
 
 tts:
-  model: speech-02-hd
+  model: speech-2.8-hd
   voice_id: female-shaonv   # 在 MiniMax 控制台试听后替换
   speed: 1.0

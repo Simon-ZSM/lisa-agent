@@ -8,9 +8,7 @@ import sys
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-import anthropic
-
-from . import db, facts, notify, tts
+from . import db, facts, llm, notify, tts
 from .config import Settings
 from .sources import calendar, weather
 
@@ -68,22 +66,13 @@ def write_script(settings: Settings, fact_sheet: dict) -> str:
             name = line.split("：", 1)[1].strip() or name
     public = {k: v for k, v in fact_sheet.items() if not k.startswith("_")}
 
-    client = anthropic.Anthropic()
-    resp = client.beta.messages.create(
-        model=cfg.get("model", "claude-opus-5-5"),
-        max_tokens=4000,
-        output_config={"effort": cfg.get("effort", "medium")},
-        betas=["server-side-fallback-2026-07-01"],
-        fallbacks="default",
-        system=SYSTEM.format(name=name, profile=settings.profile, max_chars=max_chars),
-        messages=[{
-            "role": "user",
-            "content": "<facts>\n" + json.dumps(public, ensure_ascii=False, indent=2) + "\n</facts>",
-        }],
+    return llm.complete(
+        SYSTEM.format(name=name, profile=settings.profile, max_chars=max_chars),
+        "<facts>\n" + json.dumps(public, ensure_ascii=False, indent=2) + "\n</facts>",
+        provider=cfg.get("provider", "minimax"),
+        model=cfg.get("model", "MiniMax-M3"),
+        effort=cfg.get("effort", "medium"),
     )
-    if resp.stop_reason == "refusal":
-        raise RuntimeError(f"模型拒绝生成播报：{resp.stop_details}")
-    return "".join(b.text for b in resp.content if b.type == "text").strip()
 
 
 def run(settings: Settings, *, use_tts: bool | None = None, play: bool | None = None,
@@ -113,7 +102,7 @@ def run(settings: Settings, *, use_tts: bool | None = None, play: bool | None = 
     if use_tts:
         t = cfg.get("tts", {})
         audio = tts.synthesize(text, settings.briefings_dir / f"{today.isoformat()}.mp3",
-                               t.get("model", "speech-02-hd"), t.get("voice_id", "female-shaonv"),
+                               t.get("model", "speech-2.8-hd"), t.get("voice_id", "female-shaonv"),
                                t.get("speed", 1.0))
         result["audio_path"] = str(audio)
         if play and sys.platform == "darwin":
