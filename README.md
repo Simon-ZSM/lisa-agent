@@ -21,7 +21,7 @@
 ```bash
 git clone https://github.com/Simon-ZSM/lisa-agent.git ~/lisa-agent
 cd ~/lisa-agent
-python3 -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate   # 需要 Python 3.11+；系统版本太旧时可用 `uv venv --python 3.12 .venv`
 pip install -e '.[dev]'
 cp .env.example .env        # 填写各个 key
 agent init
